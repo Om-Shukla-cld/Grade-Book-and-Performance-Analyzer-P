@@ -1,0 +1,173 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+
+class Student {
+    private String name;
+    private double[] scores; // Array to hold scores for different assignments/tests
+
+    public Student(String name, double[] scores) {
+        this.name = name;
+        this.scores = scores;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    
+    public double calculateAverageScore() {
+        if (scores.length == 0) return 0.0;
+        double sum = 0;
+        for (double score : scores) {
+            sum += score;
+        }
+        return sum / scores.length;
+    }
+
+    /**
+     * Assigns a letter grade based on the average score.
+     * @return The letter grade (e.g., A, B, C, F).
+     */
+    public char getLetterGrade() {
+        double avg = calculateAverageScore();
+        if (avg >= 90) return 'A';
+        if (avg >= 80) return 'B';
+        if (avg >= 70) return 'C';
+        if (avg >= 60) return 'D';
+        return 'F';
+    }
+}
+
+/**
+ * Manages a list of students and calculates class statistics.
+ */
+class GradeBook {
+    private List<Student> students;
+
+    public GradeBook() {
+        this.students = new ArrayList<>();
+    }
+
+    public void addStudent(Student student) {
+        students.add(student);
+        System.out.println("Enrolled student: " + student.getName());
+    }
+
+    
+    public double calculateClassAverage() {
+        if (students.isEmpty()) return 0.0;
+        double totalScoreSum = 0;
+        for (Student student : students) {
+            totalScoreSum += student.calculateAverageScore();
+        }
+        return totalScoreSum / students.size();
+    }
+
+    
+    public double calculateClassMedian() {
+        if (students.isEmpty()) return 0.0;
+
+        // 1. Collect all student averages
+        List<Double> averages = students.stream()
+                .map(Student::calculateAverageScore)
+                .sorted()
+                .collect(Collectors.toList());
+
+        int size = averages.size();
+
+        // 2. Calculate median
+        if (size % 2 == 1) {
+            // Odd number of students, return the middle element
+            return averages.get(size / 2);
+        } else {
+            // Even number of students, return the average of the two middle elements
+            double middle1 = averages.get(size / 2 - 1);
+            double middle2 = averages.get(size / 2);
+            return (middle1 + middle2) / 2.0;
+        }
+    }
+
+    /**
+     * Finds and prints students who failed (average < 60).
+     */
+    public void printFailingStudents() {
+        System.out.println("\n--- ⚠️ Students Needing Support (Failing) ---");
+        boolean found = false;
+        for (Student student : students) {
+            if (student.getLetterGrade() == 'F') {
+                System.out.printf("%s: %.2f%%\n", student.getName(), student.calculateAverageScore());
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("No students are currently failing. Great job!");
+        }
+    }
+
+    
+     public void printClassReport() {
+        System.out.println("\n--- 📋 Class Grade Report ---");
+        for (Student student : students) {
+            System.out.printf("%-15s | Average: %.2f%% | Grade: %c%n",
+                              student.getName(),
+                              student.calculateAverageScore(),
+                              student.getLetterGrade());
+        }
+
+        System.out.println("\n--- 📊 Class Statistics ---");
+        System.out.printf("Class Average Score: %.2f%%\n", calculateClassAverage());
+        System.out.printf("Class Median Score:  %.2f%%\n", calculateClassMedian());
+
+        printFailingStudents();
+    }
+}
+//AUTHOR OM SHUKLA
+
+
+
+public class GradeBookApp {
+    public static void main(String[] args) {
+        // 1. Create the grade book
+        GradeBook historyClass = new GradeBook();
+
+        // 2. Create student records (Name, [Score 1, Score 2, Score 3, Score 4])
+        Student alice = new Student("Alice Johnson", new double[]{92, 88, 95, 90});
+        Student bob = new Student("Bob Williams", new double[]{75, 82, 70, 78});
+        Student charlie = new Student("Charlie Brown", new double[]{55, 62, 48, 50});
+        Student david = new Student("David Lee", new double[]{99, 98, 97, 99});
+
+        // 3. Add students to the grade book
+        historyClass.addStudent(alice);
+        historyClass.addStudent(bob);
+        historyClass.addStudent(charlie);
+        historyClass.addStudent(david);
+
+        // 4. Generate and print the report
+        historyClass.printClassReport();
+    }
+}
+
+
+//OUTPUT
+
+Enrolled student: Alice Johnson
+Enrolled student: Bob Williams
+Enrolled student: Charlie Brown
+Enrolled student: David Lee
+
+--- 📋 Class Grade Report ---
+Alice Johnson   | Average: 91.25% | Grade: A
+Bob Williams    | Average: 76.25% | Grade: C
+Charlie Brown   | Average: 53.75% | Grade: F
+David Lee       | Average: 98.25% | Grade: A
+
+--- 📊 Class Statistics ---
+Class Average Score: 79.88%
+Class Median Score:  83.75%
+
+--- ⚠️ Students Needing Support (Failing) ---
+Charlie Brown: 53.75%
